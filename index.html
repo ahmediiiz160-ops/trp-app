@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<!-- saved from url=(0043)file:///C:/Users/AHMED/Downloads/index.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TRP App</title>
+<link href="./index_files/css2" rel="stylesheet">
+<script src="./index_files/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --black:#0A0A0A;--white:#F5F2ED;--olive:#3D4A2E;--olive-l:#5A6B42;
+  --gold:#C8A84B;--gold-l:#E8C96A;--red:#C23B2A;--gray:#7A7A72;
+}
+body{background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;overflow:hidden;height:100vh;width:100%;max-width:420px;margin:0 auto;position:relative}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+.screen.active{display:flex}
+.bebas{font-family:'Bebas Neue',sans-serif;letter-spacing:0.04em}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:rgba(10,10,10,0.88);z-index:999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+#loader.on{display:flex}
+.spin{width:38px;height:38px;border:2px solid #222;border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-txt{font-size:11px;color:var(--gray);letter-spacing:0.2em;text-transform:uppercase}
+
+/* SPLASH */
+#splash{align-items:center;justify-content:center}
+.logo-big{font-family:'Bebas Neue',sans-serif;font-size:96px;letter-spacing:0.12em;line-height:1;animation:popIn 0.9s ease,glitch 4s 2s infinite}
+.logo-tag{font-size:12px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);font-family:'Space Mono',monospace}
+.logo-sub{font-size:11px;letter-spacing:0.2em;color:var(--gray);margin-top:4px}
+.logo-small{position:absolute;top:24px;left:24px;font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:0.1em;opacity:0;transition:opacity 0.4s}
+.logo-small.on{opacity:1}
+.choices{position:absolute;bottom:0;left:0;right:0;opacity:0;transform:translateY(40px);transition:all 0.6s ease 1s}
+.choices.on{opacity:1;transform:translateY(0)}
+.choice{padding:22px 28px;border:none;background:transparent;border-top:0.5px solid #1C1C1C;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:background 0.2s;width:100%}
+.choice:hover{background:#0D0D0D}
+.choice:last-child{border-bottom:0.5px solid #1C1C1C}
+.ch-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.06em;display:block;text-align:left}
+.ch-sub{font-size:11px;color:var(--gray);letter-spacing:0.1em;text-transform:uppercase;display:block;text-align:left;margin-top:2px}
+.ch-arrow{color:var(--gold);font-size:18px}
+@keyframes popIn{from{opacity:0;transform:scale(0.75)}to{opacity:1;transform:scale(1)}}
+@keyframes glitch{0%,94%,100%{text-shadow:none}95%{text-shadow:2px 0 var(--gold),-2px 0 var(--red)}97%{text-shadow:-2px 0 var(--gold),2px 0 var(--red)}}
+
+/* SHARED */
+.topbar{padding:18px 20px 12px;display:flex;align-items:center;gap:12px;border-bottom:0.5px solid #181818;flex-shrink:0}
+.back{width:34px;height:34px;border-radius:50%;border:0.5px solid #2A2A2A;background:transparent;color:var(--white);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.topbar-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.06em}
+.badge-pill{margin-left:auto;background:var(--olive);color:var(--gold-l);font-size:10px;padding:3px 8px;border-radius:20px;letter-spacing:0.08em;text-transform:uppercase}
+.scroll{flex:1;overflow-y:auto;padding:24px 20px}
+.scroll::-webkit-scrollbar{width:2px}
+.scroll::-webkit-scrollbar-thumb{background:#1E1E1E;border-radius:2px}
+
+.fq{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:0.04em;line-height:1.1;margin-bottom:6px}
+.fhint{font-size:11px;color:var(--gray);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:24px}
+.inp{width:100%;background:#0E0E0E;border:0.5px solid #252525;border-radius:10px;padding:15px 17px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color 0.2s;margin-bottom:12px}
+.inp:focus{border-color:var(--gold)}
+.inp::placeholder{color:#3A3A3A}
+.inp[type=number]{-moz-appearance:textfield}
+select.inp{cursor:pointer}
+.btn{width:100%;padding:17px;background:var(--gold);color:var(--black);font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:0.1em;border:none;border-radius:12px;cursor:pointer;transition:all 0.18s;margin-top:6px}
+.btn:hover{background:var(--gold-l);transform:scale(1.01)}
+.btn:active{transform:scale(0.98)}
+.btn:disabled{opacity:0.45;cursor:not-allowed;transform:none}
+.btn.dark{background:var(--olive);color:var(--white)}
+.btn.ghost{background:transparent;border:0.5px solid #2A2A2A;color:var(--white)}
+.btn.ghost:hover{border-color:var(--gold)}
+.errmsg{background:rgba(194,59,42,0.12);border:0.5px solid rgba(194,59,42,0.35);border-radius:9px;padding:11px 15px;font-size:13px;color:#E07070;margin-bottom:12px;display:none}
+.errmsg.on{display:block}
+.okmsg{background:rgba(90,107,66,0.18);border:0.5px solid rgba(90,107,66,0.35);border-radius:9px;padding:11px 15px;font-size:13px;color:var(--gold-l);margin-bottom:12px;display:none}
+.okmsg.on{display:block}
+.dots{display:flex;gap:5px;margin-bottom:20px}
+.dot{width:6px;height:6px;border-radius:50%;background:#1E1E1E;transition:all 0.25s}
+.dot.cur{background:var(--gold);width:18px;border-radius:3px}
+.dot.done{background:var(--olive-l)}
+.or-sep{display:flex;align-items:center;gap:10px;color:var(--gray);font-size:12px;margin:4px 0}
+.or-sep::before,.or-sep::after{content:'';flex:1;height:0.5px;background:#1E1E1E}
+.social-btn{width:100%;padding:15px;border:0.5px solid #252525;border-radius:11px;background:#0E0E0E;color:var(--white);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:11px;transition:border-color 0.2s;margin-bottom:10px}
+.social-btn:hover{border-color:var(--gold)}
+.s-icon{width:21px;height:21px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.sp{height:14px}
+.section-lbl{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:0.14em;color:var(--gray);text-transform:uppercase;margin-bottom:10px}
+.divider{height:0.5px;background:#141414;margin:14px 0}
+.pad-bottom{height:80px}
+.logout-btn{padding:5px 11px;background:transparent;border:0.5px solid #2A2A2A;border-radius:7px;color:var(--gray);font-size:10px;cursor:pointer;letter-spacing:0.05em}
+.logout-btn:hover{border-color:var(--red);color:#E07070}
+
+/* BOOKING */
+.type-toggle{display:flex;background:#0E0E0E;border-radius:9px;padding:3px;margin-bottom:16px}
+.type-btn{flex:1;padding:9px;text-align:center;border-radius:7px;cursor:pointer;font-size:13px;transition:all 0.2s;color:var(--gray)}
+.type-btn.on{background:var(--olive);color:var(--white)}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.slot{padding:13px;border:0.5px solid #252525;border-radius:9px;cursor:pointer;text-align:center;transition:all 0.2s}
+.slot:hover,.slot.on{border-color:var(--gold);background:rgba(200,168,75,0.07)}
+.slot-day{font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:0.1em}
+.slot-time{font-family:'Bebas Neue',sans-serif;font-size:17px;margin-top:2px}
+.slot-type{font-size:10px;color:var(--olive-l);margin-top:1px}
+
+/* SUCCESS */
+.success-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 20px;text-align:center}
+.success-ring{width:76px;height:76px;border-radius:50%;background:rgba(200,168,75,0.1);border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:22px;animation:popIn 0.4s ease}
+.opt-card{padding:22px;border:0.5px solid #1E1E1E;border-radius:14px;cursor:pointer;transition:all 0.2s;margin-bottom:10px;text-align:left}
+.opt-card:hover{border-color:var(--gold);background:#0D0D0D}
+.opt-icon{font-size:26px;margin-bottom:10px}
+.opt-title{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:0.04em}
+.opt-desc{font-size:12px;color:var(--gray);margin-top:3px}
+
+/* CODE INPUT */
+.code-row{display:flex;gap:9px;margin-top:18px}
+.code-c{flex:1;height:54px;background:#0E0E0E;border:0.5px solid #252525;border-radius:9px;text-align:center;font-family:'Space Mono',monospace;font-size:19px;color:var(--gold);outline:none;text-transform:uppercase}
+.code-c:focus{border-color:var(--gold)}
+
+/* ORG DASH */
+#org-dash{background:var(--black)}
+.org-hdr{padding:18px 20px 12px;border-bottom:0.5px solid #141414;flex-shrink:0}
+.org-school-lbl{font-size:10px;color:var(--gray);letter-spacing:0.16em;text-transform:uppercase}
+.org-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.06em;line-height:1.1}
+.org-role{display:inline-flex;align-items:center;gap:5px;background:var(--olive);color:var(--gold-l);font-size:10px;padding:3px 9px;border-radius:20px;margin-top:5px;letter-spacing:0.08em}
+.tabbar{display:flex;border-top:0.5px solid #141414;background:var(--black);flex-shrink:0;padding:0 3px}
+.tab{flex:1;padding:9px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border-top:2px solid transparent;transition:all 0.18s}
+.tab.on{border-top-color:var(--gold)}
+.tab-ico{font-size:17px;color:var(--gray);transition:color 0.18s}
+.tab.on .tab-ico{color:var(--gold)}
+.tab-lbl{font-size:8px;color:var(--gray);letter-spacing:0.05em;transition:color 0.18s}
+.tab.on .tab-lbl{color:var(--gold)}
+.studio-tab{background:var(--olive);border-radius:11px 11px 0 0;margin:0 2px}
+.studio-tab .tab-ico,.studio-tab .tab-lbl{color:var(--gold-l)!important}
+.tabcontent{flex:1;overflow-y:auto;padding:16px}
+.tabcontent::-webkit-scrollbar{width:2px}
+.tabcontent::-webkit-scrollbar-thumb{background:#1E1E1E}
+.pane{display:none}
+.pane.on{display:block}
+
+/* STATUS */
+.status-hero{background:linear-gradient(135deg,var(--olive),#252E1A);border-radius:14px;padding:22px;margin-bottom:14px;position:relative;overflow:hidden}
+.status-hero::after{content:'';position:absolute;right:-18px;top:-18px;width:110px;height:110px;border-radius:50%;background:rgba(200,168,75,0.07);border:1px solid rgba(200,168,75,0.1)}
+.big-count{font-family:'Bebas Neue',sans-serif;font-size:50px;letter-spacing:0.04em;line-height:1}
+.big-count-sub{font-size:26px;color:rgba(255,255,255,0.35)}
+.count-lbl{font-size:10px;color:var(--gold-l);letter-spacing:0.16em;text-transform:uppercase;margin-top:1px}
+.pbar{height:5px;background:#1A1A1A;border-radius:3px;margin-top:14px;overflow:hidden}
+.pfill{height:100%;background:var(--gold);border-radius:3px;transition:width 0.8s ease}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.mini{background:#0D0D0D;border:0.5px solid #181818;border-radius:11px;padding:14px}
+.mini-val{font-family:'Bebas Neue',sans-serif;font-size:26px}
+.mini-lbl{font-size:10px;color:var(--gray);margin-top:1px}
+.cdown{background:#0D0D0D;border:0.5px solid #181818;border-radius:11px;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.cdown-lbl{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:0.1em}
+.cdown-val{font-family:'Space Mono',monospace;font-size:19px;color:var(--gold)}
+.code-box{background:#0D0D0D;border:0.5px solid #181818;border-radius:11px;padding:14px;margin-top:12px}
+.code-display{font-family:'Space Mono',monospace;font-size:22px;color:var(--gold);letter-spacing:0.18em}
+
+/* LIST */
+.list-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.export-btn{padding:7px 12px;background:var(--olive);color:var(--gold-l);border:none;border-radius:7px;font-size:11px;cursor:pointer}
+.stu-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:0.5px solid #101010}
+.stu-av{width:34px;height:34px;border-radius:50%;background:var(--olive);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--gold-l);flex-shrink:0}
+.stu-name{font-size:13px;font-weight:500}
+.stu-det{font-size:11px;color:var(--gray);margin-top:1px}
+.stu-status{margin-left:auto;font-size:10px;padding:3px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.paid{background:rgba(90,107,66,0.28);color:var(--gold-l)}
+.pending{background:rgba(194,59,42,0.14);color:#E07070}
+.sum-card{background:#0D0D0D;border:0.5px solid #181818;border-radius:11px;padding:14px;margin-top:14px}
+.sum-title{font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--gold);margin-bottom:9px;letter-spacing:0.06em}
+.sum-row{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:0.5px solid #141414;color:var(--gray)}
+.sum-row:last-child{border-bottom:none;color:var(--white)}
+
+/* STUDIO */
+.studio-hdr{background:var(--olive);border-radius:14px;padding:18px;margin-bottom:14px;text-align:center}
+.studio-pkg{font-size:10px;color:var(--gold-l);letter-spacing:0.16em;text-transform:uppercase;margin-bottom:3px}
+.studio-season{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.06em}
+.mockup-card{background:#0D0D0D;border:0.5px solid #181818;border-radius:14px;overflow:hidden;margin-bottom:12px}
+.mockup-img{height:170px;background:linear-gradient(135deg,#161616,#0D0D0D);display:flex;align-items:center;justify-content:center}
+.mockup-foot{padding:13px 15px;display:flex;justify-content:space-between;align-items:center}
+.mockup-name{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:0.04em}
+.comment-btn{padding:6px 11px;background:transparent;border:0.5px solid #252525;border-radius:7px;color:var(--gray);font-size:11px;cursor:pointer;transition:all 0.18s}
+.comment-btn:hover{border-color:var(--gold);color:var(--gold)}
+.comment-wrap{padding:0 15px 14px;display:none}
+.comment-wrap.on{display:block}
+.comment-inp{width:100%;background:#111;border:0.5px solid #252525;border-radius:8px;padding:9px 12px;color:var(--white);font-size:12px;outline:none;resize:none;font-family:'DM Sans',sans-serif}
+
+/* VOTE */
+.vote-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.new-poll-btn{padding:7px 13px;background:var(--gold);color:var(--black);border:none;border-radius:7px;font-size:11px;cursor:pointer;font-weight:600}
+.poll-card{background:#0D0D0D;border:0.5px solid #181818;border-radius:13px;padding:14px;margin-bottom:11px}
+.poll-q{font-size:14px;font-weight:500;margin-bottom:11px}
+.poll-opt{margin-bottom:7px}
+.poll-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--gray);margin-bottom:3px}
+.poll-bar{height:5px;background:#181818;border-radius:3px;overflow:hidden}
+.pfill-win{height:100%;border-radius:3px;background:var(--gold);transition:width 0.6s ease}
+.pfill-oth{height:100%;border-radius:3px;background:#2A2A2A;transition:width 0.6s ease}
+.poll-meta{font-size:10px;color:var(--gray);margin-top:5px;text-align:right}
+.vote-opt-btn{width:100%;padding:12px;border:0.5px solid #252525;border-radius:9px;background:transparent;color:var(--white);font-size:13px;cursor:pointer;text-align:left;transition:all 0.18s;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center}
+.vote-opt-btn:hover{border-color:var(--gold);background:rgba(200,168,75,0.05)}
+.vote-opt-btn.voted{border-color:var(--gold);background:rgba(200,168,75,0.1);color:var(--gold)}
+
+/* CHAT */
+.chat-tabs{display:flex;background:#0D0D0D;border-radius:9px;padding:3px;margin-bottom:14px}
+.chat-tab{flex:1;padding:9px;text-align:center;border-radius:7px;font-size:12px;cursor:pointer;transition:all 0.18s;color:var(--gray)}
+.chat-tab.on{background:var(--olive);color:var(--white)}
+.msgs{display:flex;flex-direction:column;gap:9px;padding-bottom:72px}
+.msg{max-width:82%;padding:9px 13px;font-size:13px;line-height:1.5}
+.msg.them{background:#131313;border:0.5px solid #1A1A1A;border-radius:4px 13px 13px 13px;align-self:flex-start}
+.msg.me{background:var(--olive);border-radius:13px 4px 13px 13px;align-self:flex-end}
+.msg-sndr{font-size:10px;color:var(--gray);margin-bottom:2px}
+.msg-time{font-size:9px;color:rgba(255,255,255,0.25);margin-top:3px;text-align:right}
+.chat-bar{position:sticky;bottom:0;background:var(--black);padding:10px;border-top:0.5px solid #141414;display:flex;gap:7px}
+.chat-inp{flex:1;background:#0E0E0E;border:0.5px solid #252525;border-radius:22px;padding:9px 15px;color:var(--white);font-size:13px;outline:none;font-family:'DM Sans',sans-serif}
+.send-btn{width:38px;height:38px;border-radius:50%;background:var(--gold);border:none;color:var(--black);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+
+/* QR SCAN */
+.qr-zone{background:#0D0D0D;border:0.5px solid #181818;border-radius:14px;padding:36px;text-align:center;margin-bottom:14px}
+.qr-frame{width:130px;height:130px;border:2px solid var(--gold);border-radius:7px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;position:relative}
+.qr-c{position:absolute;width:14px;height:14px;border-color:var(--gold-l);border-style:solid}
+.qr-c.tl{top:-2px;left:-2px;border-width:3px 0 0 3px;border-radius:3px 0 0 0}
+.qr-c.tr{top:-2px;right:-2px;border-width:3px 3px 0 0;border-radius:0 3px 0 0}
+.qr-c.bl{bottom:-2px;left:-2px;border-width:0 0 3px 3px;border-radius:0 0 0 3px}
+.qr-c.br{bottom:-2px;right:-2px;border-width:0 3px 3px 0;border-radius:0 0 3px 0}
+.scan-line{position:absolute;width:100%;height:2px;background:var(--gold);opacity:0.5;animation:scan 2s ease-in-out infinite}
+@keyframes scan{0%{top:0}100%{top:calc(100% - 2px)}}
+
+/* STU DASH */
+#stu-dash{background:var(--black)}
+.stu-hdr{padding:18px 20px 12px;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:0.5px solid #141414;flex-shrink:0}
+.stu-greet{font-size:10px;color:var(--gray);letter-spacing:0.1em;text-transform:uppercase}
+.stu-nm{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.06em;line-height:1.1}
+.stu-troop-lbl{font-size:10px;color:var(--olive-l);margin-top:1px}
+.xp-pill{background:var(--gold);color:var(--black);padding:5px 11px;border-radius:18px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700}
+
+/* PROFILE */
+.prof-hero{background:var(--olive);border-radius:14px;padding:22px;text-align:center;margin-bottom:14px}
+.prof-av{width:68px;height:68px;border-radius:50%;background:rgba(200,168,75,0.18);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gold);margin:0 auto 10px}
+.prof-nm{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.06em}
+.prof-sub{font-size:11px;color:rgba(200,168,75,0.65);margin-top:1px}
+.badges{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.bdg{padding:3px 9px;border-radius:18px;font-size:10px;letter-spacing:0.08em;text-transform:uppercase}
+.bdg.gold{background:rgba(200,168,75,0.18);color:var(--gold-l);border:0.5px solid rgba(200,168,75,0.28)}
+.bdg.green{background:rgba(90,107,66,0.35);color:#8FAB6A}
+.xp-card{background:#0D0D0D;border:0.5px solid #181818;border-radius:11px;padding:14px;margin-bottom:11px}
+.xp-lbl{font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:7px}
+.xpbar{height:7px;background:#181818;border-radius:4px;overflow:hidden}
+.xpfill{height:100%;background:linear-gradient(90deg,var(--olive-l),var(--gold));border-radius:4px;transition:width 0.6s ease}
+
+/* ORDER */
+.ord-sec{background:#0D0D0D;border:0.5px solid #181818;border-radius:13px;padding:14px;margin-bottom:11px}
+.ord-sec-title{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:0.06em;color:var(--gold);margin-bottom:11px}
+.sz-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px}
+.sz-btn{padding:7px 3px;border:0.5px solid #252525;border-radius:7px;background:transparent;color:var(--gray);font-size:11px;cursor:pointer;text-align:center;transition:all 0.18s}
+.sz-btn.on{border-color:var(--gold);background:rgba(200,168,75,0.09);color:var(--gold)}
+.qty-row{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+.qty-lbl{font-size:12px;color:var(--gray)}
+.qty-ctrl{display:flex;align-items:center;gap:11px}
+.qty-btn{width:30px;height:30px;border-radius:50%;border:0.5px solid #252525;background:transparent;color:var(--white);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+.qty-val{font-family:'Bebas Neue',sans-serif;font-size:19px;min-width:18px;text-align:center}
+
+/* PLAY */
+.games-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.game-card{background:#0D0D0D;border:0.5px solid #181818;border-radius:13px;padding:18px 14px;text-align:center;cursor:pointer;transition:all 0.18s}
+.game-card:hover{border-color:var(--gold);background:#0F0F0F}
+.g-icon{font-size:30px;margin-bottom:7px}
+.g-name{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:0.04em}
+.g-pts{font-size:10px;color:var(--gold-l);margin-top:2px}
+.g-word{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:0.1em;margin:18px 0;animation:popIn 0.3s ease}
+.ltrs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:14px 0}
+.ltr{width:34px;height:34px;border:0.5px solid #252525;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:15px;cursor:pointer;transition:all 0.15s;background:#0E0E0E}
+.ltr:hover{border-color:var(--gold)}
+.ltr.correct{background:var(--olive);border-color:var(--olive-l)}
+.ltr.wrong{background:rgba(194,59,42,0.18);border-color:var(--red)}
+
+/* QR DISPLAY */
+.qr-disp{background:#0D0D0D;border:0.5px solid #181818;border-radius:14px;padding:22px;text-align:center;margin-bottom:14px}
+.qr-nm{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.06em}
+.qr-detail{display:flex;justify-content:space-between;padding:7px 0;border-bottom:0.5px solid #141414;font-size:12px}
+.qr-detail:last-child{border-bottom:none}
+
+/* PREV WORK */
+.works-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.work-card{border-radius:13px;overflow:hidden;border:0.5px solid #181818;cursor:pointer;transition:all 0.18s}
+.work-card:hover{border-color:var(--gold)}
+.work-thumb{height:110px;display:flex;align-items:center;justify-content:center}
+.work-info{padding:9px 11px;background:#0D0D0D}
+.work-school{font-size:12px;font-weight:500}
+.work-yr{font-size:10px;color:var(--gray)}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:200;display:none;align-items:flex-end;padding:14px}
+.modal-bg.on{display:flex}
+.modal-sheet{background:#0F0F0F;border:0.5px solid #1E1E1E;border-radius:18px 18px 14px 14px;padding:22px;width:100%}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.04em;margin-bottom:14px}
+
+/* INLINE SVG TSHIRT + HOODIE */
+</style>
+</head>
+<body>
+
+<div id="loader" aria-live="polite">
+  <div class="spin"></div>
+  <div class="loader-txt" id="loader-txt">Loading...</div>
+</div>
+
+<!-- SPLASH -->
+<div class="screen active" id="splash">
+  <div class="logo-small bebas" id="logo-small">TRP</div>
+  <div id="logo-big" style="display:flex;flex-direction:column;align-items:center;gap:7px;animation:popIn 0.9s ease">
+    <div class="logo-big bebas">TRP</div>
+    <div class="logo-tag">Senior Year, Simplified</div>
+    <div class="logo-sub">Join Your Troop</div>
+  </div>
+  <div class="choices on" id="choices">
+    <button class="choice" onclick="goOrg()"><span><span class="ch-title">I'm an Organizer</span><span class="ch-sub">Lead the Troop</span></span><span class="ch-arrow">→</span></button>
+    <button class="choice" onclick="goStu()"><span><span class="ch-title">I'm a Student</span><span class="ch-sub">Join the Troop</span></span><span class="ch-arrow">→</span></button>
+    <button class="choice" onclick="go(&#39;prev-work&#39;)"><span><span class="ch-title">Our Previous Work</span><span class="ch-sub">See Previous Troops</span></span><span class="ch-arrow">→</span></button>
+  </div>
+</div>
+
+<!-- ORG LEAD -->
+<div class="screen" id="org-lead">
+  <div class="topbar"><button class="back" onclick="go(&#39;splash&#39;)">←</button><span class="topbar-title bebas">Lead the Troop</span><span class="badge-pill">Organizer</span></div>
+  <div class="scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+    <div style="font-size:46px;margin-bottom:18px">🎖️</div>
+    <div class="fq">Ready to Lead Your Troop?</div>
+    <div class="fhint">We'll set everything up for you</div>
+    <button class="btn" style="max-width:190px" onclick="go(&#39;org-q1&#39;)">YES, LET'S GO</button>
+  </div>
+</div>
+
+<!-- ORG QUESTIONS -->
+<div class="screen" id="org-q1">
+  <div class="topbar"><button class="back" onclick="go(&#39;org-lead&#39;)">←</button><span class="topbar-title bebas">Setup</span></div>
+  <div class="scroll">
+    <div class="dots"><div class="dot cur"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="fq">What's Your Troop Name?</div><div class="fhint">Your school's name</div>
+    <input class="inp" placeholder="School name…" id="q-school">
+    <input class="inp" placeholder="Troop nickname (optional)…" id="q-troop">
+    <button class="btn" onclick="go(&#39;org-q2&#39;)">NEXT →</button>
+  </div>
+</div>
+<div class="screen" id="org-q2">
+  <div class="topbar"><button class="back" onclick="go(&#39;org-q1&#39;)">←</button><span class="topbar-title bebas">Setup</span></div>
+  <div class="scroll">
+    <div class="dots"><div class="dot done"></div><div class="dot cur"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="fq">How Many Soldiers?</div><div class="fhint">Number of students in senior year</div>
+    <input class="inp" type="number" placeholder="e.g. 120" id="q-soldiers">
+    <button class="btn" onclick="go(&#39;org-q3&#39;)">NEXT →</button>
+  </div>
+</div>
+<div class="screen" id="org-q3">
+  <div class="topbar"><button class="back" onclick="go(&#39;org-q2&#39;)">←</button><span class="topbar-title bebas">Setup</span></div>
+  <div class="scroll">
+    <div class="dots"><div class="dot done"></div><div class="dot done"></div><div class="dot cur"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="fq">Who's Leading This?</div><div class="fhint">Your name and role</div>
+    <input class="inp" placeholder="Full name…" id="q-name">
+    <input class="inp" placeholder="Role — e.g. Student Council President" id="q-role">
+    <button class="btn" onclick="go(&#39;org-q4&#39;)">NEXT →</button>
+  </div>
+</div>
+<div class="screen" id="org-q4">
+  <div class="topbar"><button class="back" onclick="go(&#39;org-q3&#39;)">←</button><span class="topbar-title bebas">Setup</span></div>
+  <div class="scroll">
+    <div class="dots"><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot cur"></div><div class="dot"></div></div>
+    <div class="fq">Package &amp; Budget</div><div class="fhint">What your troop needs</div>
+    <select class="inp" id="q-pkg"><option value="" disabled="" selected="">Select package…</option><option>T-Shirt Only</option><option>Hoodie Only</option><option>T-Shirt + Hoodie</option><option>T-Shirt + Hoodie + Jacket</option></select>
+    <input class="inp" placeholder="Expected budget per student (EGP)…" id="q-budget">
+    <button class="btn" onclick="go(&#39;org-q5&#39;)">NEXT →</button>
+  </div>
+</div>
+<div class="screen" id="org-q5">
+  <div class="topbar"><button class="back" onclick="go(&#39;org-q4&#39;)">←</button><span class="topbar-title bebas">Setup</span></div>
+  <div class="scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%">
+    <div class="dots" style="justify-content:center"><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot cur"></div></div>
+    <div style="font-size:50px;margin-bottom:14px">✅</div>
+    <div class="fq">All Done, Commander!</div>
+    <div class="fhint" style="margin-bottom:28px">Book a meeting with the TRP team to get your access code.</div>
+    <button class="btn" onclick="go(&#39;org-signin&#39;)">BOOK YOUR MEETING →</button>
+  </div>
+</div>
+
+<!-- ORG SIGNIN -->
+<div class="screen" id="org-signin">
+  <div class="topbar"><button class="back" onclick="go(&#39;org-q5&#39;)">←</button><span class="topbar-title bebas">Sign In</span></div>
+  <div class="scroll">
+    <div class="fq" style="font-size:27px">Create Your Account</div>
+    <div class="fhint">Organizer access</div>
+    <div class="errmsg" id="org-err"></div>
+    <input class="inp" placeholder="Full name" id="org-fullname">
+    <input class="inp" placeholder="Email address" type="email" id="org-email">
+    <input class="inp" placeholder="Password (min 6 chars)" type="password" id="org-pass">
+    <button class="btn" id="org-signup-btn" onclick="orgSignUp()">CREATE ACCOUNT</button>
+    <div class="or-sep">already have an account?</div>
+    <button class="btn dark" onclick="orgSignIn()">SIGN IN</button>
+  </div>
+</div>
+
+<!-- BOOKING -->
+<div class="screen" id="org-booking">
+  <div class="topbar"><button class="back" onclick="go(&#39;org-signin&#39;)">←</button><span class="topbar-title bebas">Book a Meeting</span></div>
+  <div class="scroll">
+    <div class="type-toggle">
+      <div class="type-btn on" onclick="toggleMeet(this)">📍 In-Person</div>
+      <div class="type-btn" onclick="toggleMeet(this)">💻 Online</div>
+    </div>
+    <div class="section-lbl" style="margin-top:14px">Available Slots</div>
+    <div class="slots">
+      <div class="slot" onclick="pickSlot(this)"><div class="slot-day">Mon, Jun 9</div><div class="slot-time">10:00 AM</div><div class="slot-type">In-Person · Cairo</div></div>
+      <div class="slot" onclick="pickSlot(this)"><div class="slot-day">Mon, Jun 9</div><div class="slot-time">2:00 PM</div><div class="slot-type">Online · Zoom</div></div>
+      <div class="slot" onclick="pickSlot(this)"><div class="slot-day">Tue, Jun 10</div><div class="slot-time">11:00 AM</div><div class="slot-type">In-Person · Cairo</div></div>
+      <div class="slot" onclick="pickSlot(this)"><div class="slot-day">Wed, Jun 11</div><div class="slot-time">4:00 PM</div><div class="slot-type">Online · Meet</div></div>
+      <div class="slot" onclick="pickSlot(this)"><div class="slot-day">Thu, Jun 12</div><div class="slot-time">9:00 AM</div><div class="slot-type">In-Person · Cairo</div></div>
+      <div class="slot" onclick="pickSlot(this)"><div class="slot-day">Fri, Jun 13</div><div class="slot-time">1:00 PM</div><div class="slot-type">Online · Zoom</div></div>
+    </div>
+    <div class="sp"></div>
+    <button class="btn" onclick="confirmBook()">CONFIRM BOOKING</button>
+  </div>
+</div>
+
+<!-- BOOKED SUCCESS -->
+<div class="screen" id="org-booked">
+  <div class="topbar"><span class="topbar-title bebas" style="margin:0 auto">Meeting Confirmed</span></div>
+  <div class="success-wrap">
+    <div class="success-ring">🎖️</div>
+    <div class="fq">Meeting Booked!</div>
+    <div style="font-size:12px;color:var(--gray);margin-top:7px;margin-bottom:36px">You'll get a confirmation shortly. After your TRP meeting, enter your code below.</div>
+    <div style="width:100%">
+      <div class="opt-card" onclick="go(&#39;org-code&#39;)"><div class="opt-icon">🔑</div><div class="opt-title">We Got the Code</div><div class="opt-desc">Enter the access code from your TRP meeting</div></div>
+      <div class="opt-card" onclick="go(&#39;prev-work&#39;)"><div class="opt-icon">👕</div><div class="opt-title">See Previous Work</div><div class="opt-desc">Browse what we've built for other troops</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ORG CODE -->
+<div class="screen" id="org-code">
+  <div class="topbar"><button class="back" onclick="go(&#39;org-booked&#39;)">←</button><span class="topbar-title bebas">Enter Your Code</span></div>
+  <div class="scroll">
+    <div class="fq">Organizer Code</div>
+    <div class="fhint">The code TRP gave you after your meeting</div>
+    <div class="errmsg" id="orgcode-err"></div>
+    <input class="inp" placeholder="e.g. TRPORG1" id="org-code-val" style="letter-spacing:0.22em;text-transform:uppercase;font-family:&#39;Space Mono&#39;,monospace;font-size:17px;text-align:center">
+    <div class="sp"></div>
+    <button class="btn" id="org-code-btn" onclick="verifyOrgCode()">ENTER THE TROOP →</button>
+  </div>
+</div>
+
+<!-- ORG DASHBOARD -->
+<div class="screen" id="org-dash">
+  <div class="org-hdr">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div class="org-school-lbl" id="org-school-lbl">Loading…</div>
+        <div class="org-title bebas" id="org-troop-title">Troop</div>
+        <div class="org-role">🎖️ Organizer</div>
+      </div>
+      <button class="logout-btn" onclick="signOut()">Sign Out</button>
+    </div>
+  </div>
+  <div class="tabcontent">
+    <!-- STATUS -->
+    <div class="pane on" id="pane-status">
+      <div class="status-hero">
+        <div class="count-lbl">Soldiers Joined</div>
+        <div class="big-count" id="joined-cnt">0<span class="big-count-sub" id="total-cnt">/0</span></div>
+        <div class="pbar"><div class="pfill" id="pfill" style="width:0%"></div></div>
+        <div style="margin-top:9px;font-size:10px;color:rgba(200,168,75,0.65)" id="remain-txt">Loading…</div>
+      </div>
+      <div class="mini-grid">
+        <div class="mini"><div class="mini-val" id="paid-cnt" style="color:var(--gold)">0</div><div class="mini-lbl">Paid ✓</div></div>
+        <div class="mini"><div class="mini-val" id="pend-cnt" style="color:#E07070">0</div><div class="mini-lbl">Pending</div></div>
+        <div class="mini"><div class="mini-val" id="pkg-val" style="font-size:13px;margin-top:4px">—</div><div class="mini-lbl">Package</div></div>
+        <div class="mini"><div class="mini-val" style="font-size:13px;margin-top:4px;color:var(--gold-l)">Active</div><div class="mini-lbl">Status</div></div>
+      </div>
+      <div class="cdown"><div><div class="cdown-lbl">Order Deadline</div><div style="font-size:11px;color:var(--gray);margin-top:1px" id="deadline-lbl">—</div></div><div class="cdown-val" id="cdown-val">—</div></div>
+      <div class="code-box" style="margin-top:12px">
+        <div class="section-lbl">Student Code to Share</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div class="code-display" id="stu-code-disp">——</div>
+          <button class="export-btn" onclick="copyCode()">Copy</button>
+        </div>
+        <div style="font-size:10px;color:var(--gray);margin-top:7px">Share this code with your students so they can join.</div>
+      </div>
+    </div>
+    <!-- LIST -->
+    <div class="pane" id="pane-list">
+      <div class="list-hdr"><span class="fq" style="font-size:22px">The List</span><button class="export-btn" onclick="exportCSV()">Export CSV ↓</button></div>
+      <div id="stu-list"></div>
+      <div class="sum-card" id="sum-card" style="display:none"><div class="sum-title">Order Summary</div><div id="sum-rows"></div></div>
+      <div class="pad-bottom"></div>
+    </div>
+    <!-- STUDIO -->
+    <div class="pane" id="pane-studio">
+      <div class="studio-hdr"><div class="studio-pkg" id="studio-pkg-lbl">Package: Loading…</div><div class="studio-season bebas" id="studio-season-lbl">Troop 2026</div></div>
+      <div class="mockup-card">
+        <div class="mockup-img"><svg width="110" height="125" viewBox="0 0 120 130"><path d="M30 20 L15 40 L30 50 L30 115 L90 115 L90 50 L105 40 L90 20 L75 30 Q60 15 45 30 Z" fill="#3D4A2E" stroke="#5A6B42" stroke-width="1.5"></path><text x="60" y="75" text-anchor="middle" font-family="Bebas Neue" font-size="14" fill="#C8A84B">TROOP</text><text x="60" y="90" text-anchor="middle" font-family="Bebas Neue" font-size="9" fill="rgba(200,168,75,0.6)">2026</text></svg></div>
+        <div class="mockup-foot"><span class="mockup-name bebas">T-Shirt — Draft 1</span><button class="comment-btn" onclick="toggleCmt(&#39;c1&#39;)">✏️ Comment</button></div>
+        <div class="comment-wrap" id="c1-wrap"><textarea class="comment-inp" rows="2" placeholder="Tell the designer what to change…" id="c1-txt"></textarea><button class="btn" style="font-size:13px;padding:9px;margin-top:7px" onclick="sendCmt(&#39;T-Shirt Draft 1&#39;,&#39;c1-txt&#39;)">SEND TO DESIGNER</button></div>
+      </div>
+      <div class="mockup-card">
+        <div class="mockup-img" style="background:linear-gradient(135deg,#161616,#0A0A0A)"><svg width="110" height="125" viewBox="0 0 120 130"><path d="M28 18 L10 42 L28 54 L28 118 L92 118 L92 54 L110 42 L92 18 L78 28 Q60 12 42 28 Z" fill="#2A3320" stroke="#3D4A2E" stroke-width="1.5"></path><rect x="45" y="18" width="30" height="12" rx="6" fill="#1A1A1A"></rect><text x="60" y="78" text-anchor="middle" font-family="Bebas Neue" font-size="16" fill="#C8A84B">TRP</text><text x="60" y="95" text-anchor="middle" font-family="Bebas Neue" font-size="8" fill="rgba(200,168,75,0.5)">SENIOR · 2026</text></svg></div>
+        <div class="mockup-foot"><span class="mockup-name bebas">Hoodie — Draft 1</span><button class="comment-btn" onclick="toggleCmt(&#39;c2&#39;)">✏️ Comment</button></div>
+        <div class="comment-wrap" id="c2-wrap"><textarea class="comment-inp" rows="2" placeholder="Tell the designer what to change…" id="c2-txt"></textarea><button class="btn" style="font-size:13px;padding:9px;margin-top:7px" onclick="sendCmt(&#39;Hoodie Draft 1&#39;,&#39;c2-txt&#39;)">SEND TO DESIGNER</button></div>
+      </div>
+      <div class="pad-bottom"></div>
+    </div>
+    <!-- VOTE -->
+    <div class="pane" id="pane-vote">
+      <div class="vote-hdr"><span class="fq" style="font-size:22px">Vote</span><button class="new-poll-btn" onclick="openPollModal()">+ New Poll</button></div>
+      <div id="polls-list"><div style="color:var(--gray);font-size:13px;padding:18px 0">Loading polls…</div></div>
+      <div class="pad-bottom"></div>
+    </div>
+    <!-- CHAT -->
+    <div class="pane" id="pane-chat">
+      <div class="chat-tabs"><div class="chat-tab on" onclick="orgChatSwitch(&#39;students&#39;,this)">Students</div><div class="chat-tab" onclick="orgChatSwitch(&#39;trp_team&#39;,this)">TRP Team</div></div>
+      <div class="msgs" id="org-msgs"></div>
+      <div class="chat-bar"><input class="chat-inp" placeholder="Message…" id="org-chat-in" onkeydown="if(event.key===&#39;Enter&#39;)sendOrgMsg()"><button class="send-btn" onclick="sendOrgMsg()">↑</button></div>
+    </div>
+    <!-- SCAN -->
+    <div class="pane" id="pane-scan">
+      <div class="qr-zone">
+        <div class="section-lbl" style="margin-bottom:14px">Scan Student QR Code</div>
+        <div class="qr-frame"><div class="qr-c tl"></div><div class="qr-c tr"></div><div class="qr-c bl"></div><div class="qr-c br"></div><div class="scan-line"></div><span style="font-size:11px;color:var(--gray)">Camera</span></div>
+        <div style="font-size:11px;color:var(--gray)">Point at a student's QR to view their order</div>
+      </div>
+      <button class="btn dark" onclick="alert(&#39;📱 QR Scanner opens on real device&#39;)">Open Scanner</button>
+      <div class="divider"></div>
+      <div class="section-lbl">Recent Scans</div>
+      <div style="color:var(--gray);font-size:12px">No recent scans yet</div>
+      <div class="pad-bottom"></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab on" onclick="orgTab(&#39;status&#39;,this)"><div class="tab-ico">📊</div><div class="tab-lbl">Status</div></div>
+    <div class="tab" onclick="orgTab(&#39;list&#39;,this)"><div class="tab-ico">📋</div><div class="tab-lbl">List</div></div>
+    <div class="tab studio-tab" onclick="orgTab(&#39;studio&#39;,this)"><div class="tab-ico">🎨</div><div class="tab-lbl">Studio</div></div>
+    <div class="tab" onclick="orgTab(&#39;vote&#39;,this)"><div class="tab-ico">🗳️</div><div class="tab-lbl">Vote</div></div>
+    <div class="tab" onclick="orgTab(&#39;chat&#39;,this)"><div class="tab-ico">💬</div><div class="tab-lbl">Chat</div></div>
+    <div class="tab" onclick="orgTab(&#39;scan&#39;,this)"><div class="tab-ico">📷</div><div class="tab-lbl">Scan</div></div>
+  </div>
+</div>
+
+<!-- STUDENT JOIN -->
+<div class="screen" id="stu-join">
+  <div class="topbar"><button class="back" onclick="go(&#39;splash&#39;)">←</button><span class="topbar-title bebas">Join the Troop</span><span class="badge-pill">Soldier</span></div>
+  <div class="scroll">
+    <div class="fq">Enter Your Troop Code</div>
+    <div class="fhint">Given by your school organizer</div>
+    <div class="errmsg" id="stu-code-err"></div>
+    <input class="inp" placeholder="e.g. CAC2026" id="stu-code-val" style="letter-spacing:0.22em;text-transform:uppercase;font-family:&#39;Space Mono&#39;,monospace;font-size:17px;text-align:center">
+    <div style="margin-top:14px;padding:14px;background:#0D0D0D;border-radius:11px;border:0.5px solid #181818">
+      <div style="font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:3px">How it works</div>
+      <div style="font-size:12px;line-height:1.6">Your organizer has a unique code for your class. Enter it to request to join your troop.</div>
+    </div>
+    <div class="sp"></div>
+    <button class="btn" id="stu-code-btn" onclick="verifyStudentCode()">JOIN THE TROOP →</button>
+  </div>
+</div>
+
+<!-- STUDENT SIGNIN -->
+<div class="screen" id="stu-signin">
+  <div class="topbar"><button class="back" onclick="go(&#39;stu-join&#39;)">←</button><span class="topbar-title bebas">Create Profile</span></div>
+  <div class="scroll">
+    <div class="fq" style="font-size:25px">Your Soldier Profile</div>
+    <div class="fhint">Fill in your details</div>
+    <div class="errmsg" id="stu-err"></div>
+    <input class="inp" placeholder="Full name" id="stu-nm">
+    <input class="inp" placeholder="Grade / Class (e.g. Grade 12A)" id="stu-grade">
+    <input class="inp" placeholder="Email address" type="email" id="stu-email">
+    <input class="inp" placeholder="Password (min 6 chars)" type="password" id="stu-pass">
+    <button class="btn" id="stu-signup-btn" onclick="stuSignUp()">ENTER THE TROOP →</button>
+    <div class="or-sep">already have an account?</div>
+    <button class="btn dark" onclick="stuSignIn()">SIGN IN</button>
+  </div>
+</div>
+
+<!-- STUDENT DASHBOARD -->
+<div class="screen" id="stu-dash">
+  <div class="stu-hdr">
+    <div>
+      <div class="stu-greet">Welcome back,</div>
+      <div class="stu-nm bebas" id="s-name">Soldier</div>
+      <div class="stu-troop-lbl" id="s-troop">Loading…</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+      <div class="xp-pill" id="s-xp">⭐ 0 XP</div>
+      <button class="logout-btn" onclick="signOut()">Sign Out</button>
+    </div>
+  </div>
+  <div class="tabcontent">
+    <!-- PROFILE -->
+    <div class="pane on" id="spane-profile">
+      <div class="prof-hero">
+        <div class="prof-av" id="s-av">?</div>
+        <div class="prof-nm bebas" id="s-prof-nm">Loading…</div>
+        <div class="prof-sub" id="s-prof-sub">Troop 2026</div>
+        <div class="badges" id="s-badges"><div class="bdg gold">Soldier 🎖️</div></div>
+      </div>
+      <div class="xp-card">
+        <div class="xp-lbl">Troop XP — <span id="s-xp-cur">0</span> / 500</div>
+        <div class="xpbar"><div class="xpfill" id="s-xpfill" style="width:0%"></div></div>
+        <div style="font-size:10px;color:var(--gray);margin-top:5px" id="s-rank-lbl">Keep going!</div>
+      </div>
+      <div class="mini-grid">
+        <div class="mini"><div class="mini-val" id="s-badges-cnt" style="color:var(--gold)">1</div><div class="mini-lbl">Badges</div></div>
+        <div class="mini"><div class="mini-val" id="s-rank-pos">—</div><div class="mini-lbl">Troop Rank</div></div>
+      </div>
+      <div style="background:#0D0D0D;border:0.5px solid #181818;border-radius:11px;padding:13px">
+        <div class="section-lbl">XP History</div>
+        <div id="s-xp-hist"><div style="color:var(--gray);font-size:12px">No XP yet — submit your order to start!</div></div>
+      </div>
+      <div class="pad-bottom"></div>
+    </div>
+    <!-- ORDER -->
+    <div class="pane" id="spane-order">
+      <div class="fq" style="font-size:22px;margin-bottom:3px">Your Order</div>
+      <div class="fhint" id="s-pkg-hint" style="margin-bottom:16px">Package: Loading…</div>
+      <div class="errmsg" id="ord-err"></div>
+      <div class="okmsg" id="ord-ok"></div>
+      <div class="ord-sec">
+        <div class="ord-sec-title">T-SHIRT</div>
+        <div class="section-lbl" style="font-size:10px">Size</div>
+        <div class="sz-grid" id="ts-sizes">
+          <div class="sz-btn" onclick="pickSz(this,&#39;ts&#39;)">XS</div><div class="sz-btn" onclick="pickSz(this,&#39;ts&#39;)">S</div><div class="sz-btn on" onclick="pickSz(this,&#39;ts&#39;)">M</div><div class="sz-btn" onclick="pickSz(this,&#39;ts&#39;)">L</div><div class="sz-btn" onclick="pickSz(this,&#39;ts&#39;)">XL</div>
+        </div>
+        <div class="qty-row"><span class="qty-lbl">Quantity</span><div class="qty-ctrl"><button class="qty-btn" onclick="chQty(&#39;ts-qty&#39;,-1)">−</button><span class="qty-val" id="ts-qty">1</span><button class="qty-btn" onclick="chQty(&#39;ts-qty&#39;,1)">+</button></div></div>
+      </div>
+      <div class="ord-sec">
+        <div class="ord-sec-title">HOODIE</div>
+        <div class="section-lbl" style="font-size:10px">Size</div>
+        <div class="sz-grid" id="hd-sizes">
+          <div class="sz-btn" onclick="pickSz(this,&#39;hd&#39;)">XS</div><div class="sz-btn" onclick="pickSz(this,&#39;hd&#39;)">S</div><div class="sz-btn" onclick="pickSz(this,&#39;hd&#39;)">M</div><div class="sz-btn on" onclick="pickSz(this,&#39;hd&#39;)">L</div><div class="sz-btn" onclick="pickSz(this,&#39;hd&#39;)">XL</div>
+        </div>
+        <div class="qty-row"><span class="qty-lbl">Quantity</span><div class="qty-ctrl"><button class="qty-btn" onclick="chQty(&#39;hd-qty&#39;,-1)">−</button><span class="qty-val" id="hd-qty">1</span><button class="qty-btn" onclick="chQty(&#39;hd-qty&#39;,1)">+</button></div></div>
+      </div>
+      <textarea class="inp" rows="2" placeholder="Extra notes — name print, custom detail…" id="ord-notes" style="resize:none"></textarea>
+      <button class="btn" id="ord-btn" onclick="submitOrder()">SUBMIT ORDER →</button>
+      <div class="pad-bottom"></div>
+    </div>
+    <!-- STUDIO VIEW -->
+    <div class="pane" id="spane-studio">
+      <div class="studio-hdr"><div class="studio-pkg">Your Package Preview</div><div class="studio-season bebas" id="s-studio-nm">Troop 2026</div></div>
+      <div style="font-size:11px;color:var(--gray);margin-bottom:13px;text-align:center">Updated by your organizer team</div>
+      <div class="mockup-card">
+        <div class="mockup-img"><svg width="110" height="125" viewBox="0 0 120 130"><path d="M30 20 L15 40 L30 50 L30 115 L90 115 L90 50 L105 40 L90 20 L75 30 Q60 15 45 30 Z" fill="#3D4A2E" stroke="#5A6B42" stroke-width="1.5"></path><text x="60" y="75" text-anchor="middle" font-family="Bebas Neue" font-size="14" fill="#C8A84B">TROOP</text><text x="60" y="90" text-anchor="middle" font-family="Bebas Neue" font-size="9" fill="rgba(200,168,75,0.6)">2026</text></svg></div>
+        <div class="mockup-foot"><span class="mockup-name bebas">T-Shirt — Draft 1</span><span style="font-size:10px;color:var(--gold-l)">Latest</span></div>
+      </div>
+      <div class="mockup-card">
+        <div class="mockup-img" style="background:linear-gradient(135deg,#161616,#0A0A0A)"><svg width="110" height="125" viewBox="0 0 120 130"><path d="M28 18 L10 42 L28 54 L28 118 L92 118 L92 54 L110 42 L92 18 L78 28 Q60 12 42 28 Z" fill="#2A3320" stroke="#3D4A2E" stroke-width="1.5"></path><rect x="45" y="18" width="30" height="12" rx="6" fill="#1A1A1A"></rect><text x="60" y="78" text-anchor="middle" font-family="Bebas Neue" font-size="16" fill="#C8A84B">TRP</text><text x="60" y="95" text-anchor="middle" font-family="Bebas Neue" font-size="8" fill="rgba(200,168,75,0.5)">SENIOR · 2026</text></svg></div>
+        <div class="mockup-foot"><span class="mockup-name bebas">Hoodie — Draft 1</span><span style="font-size:10px;color:var(--gray)">Latest</span></div>
+      </div>
+      <div class="pad-bottom"></div>
+    </div>
+    <!-- PLAY -->
+    <div class="pane" id="spane-play">
+      <div class="fq" style="font-size:22px;margin-bottom:3px">Play Area</div>
+      <div class="fhint" style="margin-bottom:14px">Earn XP while you wait for your gear</div>
+      <div id="g-list">
+        <div class="games-grid">
+          <div class="game-card" onclick="startHangman()"><div class="g-icon">🔤</div><div class="g-name bebas">Troop Hangman</div><div class="g-pts">+50 XP per win</div></div>
+          <div class="game-card" onclick="soon()"><div class="g-icon">🧠</div><div class="g-name bebas">Trivia</div><div class="g-pts">+30 XP per round</div></div>
+          <div class="game-card" onclick="soon()"><div class="g-icon">🏆</div><div class="g-name bebas">Troop Rank</div><div class="g-pts">Leaderboard</div></div>
+          <div class="game-card" onclick="soon()"><div class="g-icon">🎯</div><div class="g-name bebas">Emoji Quiz</div><div class="g-pts">+20 XP per quiz</div></div>
+        </div>
+        <div style="margin-top:14px;background:#0D0D0D;border:0.5px solid #181818;border-radius:11px;padding:13px">
+          <div class="section-lbl">Leaderboard</div>
+          <div id="lb-list"><div style="color:var(--gray);font-size:12px">Loading…</div></div>
+        </div>
+      </div>
+      <div id="g-screen" style="display:none">
+        <div style="background:#0D0D0D;border-radius:14px;padding:18px;text-align:center;margin-bottom:11px">
+          <div style="font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:0.1em">Troop Hangman</div>
+          <div style="font-size:12px;color:var(--gray);margin-top:3px" id="g-lives">❤️❤️❤️❤️❤️❤️</div>
+          <div class="g-word" id="g-word">_ _ _ _ _</div>
+          <div style="font-size:11px;color:var(--gray);margin-bottom:10px" id="g-hint">Hint: —</div>
+          <div class="ltrs" id="g-ltrs"></div>
+        </div>
+        <button class="btn ghost" onclick="exitGame()">← Back to Games</button>
+      </div>
+      <div class="pad-bottom"></div>
+    </div>
+    <!-- CHAT -->
+    <div class="pane" id="spane-chat">
+      <div class="section-lbl" style="margin-bottom:3px">Chat with Organizers</div>
+      <div style="font-size:11px;color:var(--gray);margin-bottom:13px" id="s-chat-lbl">CAC Troop 2026</div>
+      <div class="msgs" id="stu-msgs"></div>
+      <div class="chat-bar"><input class="chat-inp" placeholder="Message organizer…" id="stu-chat-in" onkeydown="if(event.key===&#39;Enter&#39;)sendStuMsg()"><button class="send-btn" onclick="sendStuMsg()">↑</button></div>
+    </div>
+    <!-- QR -->
+    <div class="pane" id="spane-qr">
+      <div class="qr-disp">
+        <div style="font-family:&#39;Bebas Neue&#39;;font-size:13px;letter-spacing:0.13em;color:var(--gold-l);margin-bottom:11px">YOUR SOLDIER CARD</div>
+        <svg width="130" height="130" viewBox="0 0 140 140" style="margin:0 auto 13px;display:block">
+          <rect width="140" height="140" fill="#111" rx="8"></rect>
+          <rect x="10" y="10" width="40" height="40" fill="none" stroke="#C8A84B" stroke-width="3" rx="3"></rect>
+          <rect x="17" y="17" width="26" height="26" fill="#C8A84B" rx="2"></rect>
+          <rect x="90" y="10" width="40" height="40" fill="none" stroke="#C8A84B" stroke-width="3" rx="3"></rect>
+          <rect x="97" y="17" width="26" height="26" fill="#C8A84B" rx="2"></rect>
+          <rect x="10" y="90" width="40" height="40" fill="none" stroke="#C8A84B" stroke-width="3" rx="3"></rect>
+          <rect x="17" y="97" width="26" height="26" fill="#C8A84B" rx="2"></rect>
+          <g fill="#C8A84B" opacity="0.75">
+            <rect x="60" y="10" width="6" height="6"></rect><rect x="70" y="10" width="6" height="6"></rect>
+            <rect x="60" y="20" width="6" height="6"></rect><rect x="80" y="20" width="6" height="6"></rect>
+            <rect x="70" y="30" width="6" height="6"></rect><rect x="60" y="40" width="6" height="6"></rect>
+            <rect x="10" y="60" width="6" height="6"></rect><rect x="20" y="70" width="6" height="6"></rect>
+            <rect x="30" y="60" width="6" height="6"></rect><rect x="10" y="80" width="6" height="6"></rect>
+            <rect x="60" y="60" width="6" height="6"></rect><rect x="70" y="70" width="6" height="6"></rect>
+            <rect x="80" y="60" width="6" height="6"></rect><rect x="60" y="80" width="6" height="6"></rect>
+            <rect x="90" y="70" width="6" height="6"></rect><rect x="100" y="60" width="6" height="6"></rect>
+            <rect x="110" y="80" width="6" height="6"></rect><rect x="60" y="100" width="6" height="6"></rect>
+            <rect x="80" y="100" width="6" height="6"></rect><rect x="70" y="110" width="6" height="6"></rect>
+            <rect x="100" y="100" width="6" height="6"></rect><rect x="120" y="90" width="6" height="6"></rect>
+          </g>
+          <text x="70" y="135" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#5A6B42" id="qr-uid">TRP-2026</text>
+        </svg>
+        <div class="qr-nm bebas" id="qr-nm">Loading…</div>
+        <div style="font-size:10px;color:var(--gray);margin-top:1px" id="qr-troop">Troop 2026</div>
+      </div>
+      <div style="background:#0D0D0D;border:0.5px solid #181818;border-radius:13px;padding:14px">
+        <div class="section-lbl">Order Details</div>
+        <div id="qr-order"><div style="color:var(--gray);font-size:12px">No order submitted yet</div></div>
+      </div>
+      <div class="pad-bottom"></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab on" onclick="stuTab(&#39;profile&#39;,this)"><div class="tab-ico">👤</div><div class="tab-lbl">Profile</div></div>
+    <div class="tab" onclick="stuTab(&#39;order&#39;,this)"><div class="tab-ico">📦</div><div class="tab-lbl">Order</div></div>
+    <div class="tab studio-tab" onclick="stuTab(&#39;studio&#39;,this)"><div class="tab-ico">🎨</div><div class="tab-lbl">Studio</div></div>
+    <div class="tab" onclick="stuTab(&#39;play&#39;,this)"><div class="tab-ico">🎮</div><div class="tab-lbl">Play</div></div>
+    <div class="tab" onclick="stuTab(&#39;chat&#39;,this)"><div class="tab-ico">💬</div><div class="tab-lbl">Chat</div></div>
+    <div class="tab" onclick="stuTab(&#39;qr&#39;,this)"><div class="tab-ico">🪪</div><div class="tab-lbl">ID Card</div></div>
+  </div>
+</div>
+
+<!-- PREV WORK -->
+<div class="screen" id="prev-work">
+  <div class="topbar"><button class="back" onclick="go(&#39;splash&#39;)">←</button><span class="topbar-title bebas">Previous Troops</span></div>
+  <div class="scroll">
+    <div class="fhint" style="margin-bottom:18px">What we've built for other troops</div>
+    <div class="works-grid">
+      <div class="work-card"><div class="work-thumb" style="background:linear-gradient(135deg,#2A3320,#181818)"><svg width="55" height="65" viewBox="0 0 120 130"><path d="M30 20 L15 40 L30 50 L30 115 L90 115 L90 50 L105 40 L90 20 L75 30 Q60 15 45 30 Z" fill="#3D4A2E" stroke="#5A6B42" stroke-width="2"></path><text x="60" y="80" text-anchor="middle" font-family="Bebas Neue" font-size="18" fill="#C8A84B">TRP</text></svg></div><div class="work-info"><div class="work-school">CAC</div><div class="work-yr">Class 2025</div></div></div>
+      <div class="work-card"><div class="work-thumb" style="background:linear-gradient(135deg,#1A1A2E,#0D0D1A)"><svg width="55" height="65" viewBox="0 0 120 130"><path d="M28 18 L10 42 L28 54 L28 118 L92 118 L92 54 L110 42 L92 18 L78 28 Q60 12 42 28 Z" fill="#1A1A3A" stroke="#3A3A6A" stroke-width="2"></path><text x="60" y="80" text-anchor="middle" font-family="Bebas Neue" font-size="14" fill="#6A7FD4">ELITE</text></svg></div><div class="work-info"><div class="work-school">BSE</div><div class="work-yr">Class 2025</div></div></div>
+      <div class="work-card"><div class="work-thumb" style="background:linear-gradient(135deg,#2E1A1A,#1A0D0D)"><svg width="55" height="65" viewBox="0 0 120 130"><path d="M30 20 L15 40 L30 50 L30 115 L90 115 L90 50 L105 40 L90 20 L75 30 Q60 15 45 30 Z" fill="#3A1A1A" stroke="#6A2A2A" stroke-width="2"></path><text x="60" y="80" text-anchor="middle" font-family="Bebas Neue" font-size="16" fill="#C85A3A">APEX</text></svg></div><div class="work-info"><div class="work-school">GEMS</div><div class="work-yr">Class 2025</div></div></div>
+      <div class="work-card"><div class="work-thumb" style="background:linear-gradient(135deg,#1A2E1A,#0D1A0D)"><svg width="55" height="65" viewBox="0 0 120 130"><path d="M28 18 L10 42 L28 54 L28 118 L92 118 L92 54 L110 42 L92 18 L78 28 Q60 12 42 28 Z" fill="#1A2A1A" stroke="#2A4A2A" stroke-width="2"></path><text x="60" y="80" text-anchor="middle" font-family="Bebas Neue" font-size="13" fill="#4A8A4A">LEGACY</text></svg></div><div class="work-info"><div class="work-school">AIS</div><div class="work-yr">Class 2024</div></div></div>
+    </div>
+    <div class="sp"></div>
+    <button class="btn dark" onclick="go(&#39;splash&#39;)">← BACK TO HOME</button>
+  </div>
+</div>
+
+<!-- POLL MODAL -->
+<div class="modal-bg" id="poll-modal" onclick="if(event.target===this)closePollModal()">
+  <div class="modal-sheet">
+    <div class="modal-title bebas">Create a Poll</div>
+    <input class="inp" placeholder="Your question…" id="pm-q">
+    <input class="inp" placeholder="Option 1…" id="pm-o1">
+    <input class="inp" placeholder="Option 2…" id="pm-o2">
+    <input class="inp" placeholder="Option 3 (optional)…" id="pm-o3">
+    <button class="btn" onclick="createPoll()">LAUNCH POLL</button>
+    <button class="btn ghost" style="margin-top:7px" onclick="closePollModal()">Cancel</button>
+  </div>
+</div>
+
+<script>
+// ── SUPABASE ──────────────────────────────────────────────────────────
+const {createClient} = supabase;
+const db = createClient(
+  'https://famahlkfrnxqvgqnvtwm.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhbWFobGtmcm54cXZncW52dHdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxODI2NjIsImV4cCI6MjA5Mzc1ODY2Mn0.QU4UYhzJFt7bqnF3UIcD2teFkMvq15RFCHhiFNMzjoA'
+);
+
+// ── STATE ─────────────────────────────────────────────────────────────
+let U=null, P=null, T=null, O=null;
+let pendingTroopId=null, orgChatCh='students';
+let countdownTimer=null, chatSub=null;
+
+// ── UTILS ─────────────────────────────────────────────────────────────
+const $=id=>document.getElementById(id);
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
+function load(msg='Loading…'){$('loader-txt').textContent=msg;$('loader').classList.add('on')}
+function unload(){$('loader').classList.remove('on')}
+function err(id,msg){const e=$(id);e.textContent=msg;e.classList.add('on');e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+function ok(id,msg){const e=$(id);e.textContent=msg;e.classList.add('on')}
+function clrMsg(id){$(id).classList.remove('on')}
+function ini(n){return n?n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2):'?'}
+function fmtTime(ts){return new Date(ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
+
+// ── SPLASH ────────────────────────────────────────────────────────────
+setTimeout(()=>$('choices').classList.add('on'),900);
+
+function goOrg(){$('logo-big').style.display='none';$('logo-small').classList.add('on');go('org-lead')}
+function goStu(){go('stu-join')}
+
+// ── SESSION RESTORE ───────────────────────────────────────────────────
+(async()=>{
+  const {data:{session}} = await db.auth.getSession();
+  if(session?.user){U=session.user;await loadAndRoute();}
+})();
+
+async function loadAndRoute(){
+  load('Loading your troop…');
+  try{
+    const {data:p,error:pe} = await db.from('profiles').select('*').eq('id',U.id).single();
+    if(pe||!p){unload();return;}
+    P=p;
+    if(p.troop_id){
+      const {data:t} = await db.from('troops').select('*').eq('id',p.troop_id).single();
+      T=t||null;
+    }
+    unload();
+    if(P.role==='organizer') await mountOrgDash();
+    else if(P.role==='student') await mountStuDash();
+  }catch(e){unload();console.error(e);}
+}
+
+// ── ORG AUTH ──────────────────────────────────────────────────────────
+async function orgSignUp(){
+  const name=$('org-fullname').value.trim(),email=$('org-email').value.trim(),pass=$('org-pass').value;
+  clrMsg('org-err');
+  if(!name||!email||!pass)return err('org-err','Please fill in all fields.');
+  if(pass.length<6)return err('org-err','Password must be at least 6 characters.');
+  const btn=$('org-signup-btn');btn.disabled=true;btn.textContent='Creating…';
+  load('Creating your account…');
+  const {data,error} = await db.auth.signUp({email,password:pass,options:{data:{full_name:name}}});
+  if(error){unload();btn.disabled=false;btn.textContent='CREATE ACCOUNT';return err('org-err',error.message);}
+  U=data.user;
+  await db.from('profiles').upsert({id:U.id,full_name:name,role:'organizer',xp:0},{onConflict:'id'});
+  P={id:U.id,full_name:name,role:'organizer',xp:0};
+  unload();btn.disabled=false;btn.textContent='CREATE ACCOUNT';
+  go('org-booking');
+}
+async function orgSignIn(){
+  const email=$('org-email').value.trim(),pass=$('org-pass').value;
+  clrMsg('org-err');
+  if(!email||!pass)return err('org-err','Enter email and password.');
+  load('Signing in…');
+  const {data,error} = await db.auth.signInWithPassword({email,password:pass});
+  if(error){unload();return err('org-err',error.message);}
+  U=data.user;
+  await loadAndRoute();
+}
+async function confirmBook(){load('Confirming…');await new Promise(r=>setTimeout(r,700));unload();go('org-booked');}
+
+async function verifyOrgCode(){
+  const code=$('org-code-val').value.trim().toUpperCase();
+  clrMsg('orgcode-err');
+  if(!code)return err('orgcode-err','Please enter your code.');
+  const btn=$('org-code-btn');btn.disabled=true;btn.textContent='Verifying…';
+  load('Verifying code…');
+  const {data:t,error} = await db.from('troops').select('*').eq('organizer_code',code).maybeSingle();
+  if(error||!t){unload();btn.disabled=false;btn.textContent='ENTER THE TROOP →';return err('orgcode-err','Code not found. Check with TRP team.');}
+  T=t;
+  await db.from('profiles').update({troop_id:t.id}).eq('id',U.id);
+  P.troop_id=t.id;
+  unload();btn.disabled=false;btn.textContent='ENTER THE TROOP →';
+  await mountOrgDash();
+}
+
+// ── ORG DASHBOARD ─────────────────────────────────────────────────────
+async function mountOrgDash(){
+  go('org-dash');
+  if(!T)return;
+  $('org-school-lbl').textContent=T.school_name||'Your School';
+  $('org-troop-title').textContent=T.troop_name||'Class 2026';
+  $('studio-pkg-lbl').textContent='Package: '+(T.package||'T-Shirt + Hoodie');
+  $('studio-season-lbl').textContent=(T.school_name||'Troop')+' 2026';
+  $('stu-code-disp').textContent=T.student_code||'——';
+  $('pkg-val').textContent=pkgShort(T.package);
+  if(T.deadline)$('deadline-lbl').textContent=new Date(T.deadline).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  if(countdownTimer)clearInterval(countdownTimer);
+  tickCountdown();countdownTimer=setInterval(tickCountdown,60000);
+  await loadStudentList();
+  await loadPolls();
+  await mountOrgChat();
+}
+function pkgShort(p){if(!p)return'—';if(p.includes('Jacket'))return'T+H+J';if(p.includes('Hoodie')&&p.includes('T'))return'T+H';if(p.includes('Hoodie'))return'Hood';return'T-Sh';}
+function tickCountdown(){
+  const dl=T?.deadline?new Date(T.deadline):new Date('2026-06-30');
+  const d=dl-new Date();if(d<0){$('cdown-val').textContent='Closed';return;}
+  $('cdown-val').textContent=Math.floor(d/86400000)+'d '+Math.floor((d%86400000)/3600000)+'h';
+}
+
+async function loadStudentList(){
+  if(!T)return;
+  const [{data:students},{data:orders}] = await Promise.all([
+    db.from('profiles').select('*').eq('troop_id',T.id).eq('role','student'),
+    db.from('orders').select('*').eq('troop_id',T.id)
+  ]);
+  const total=T.total_students||0,joined=(students||[]).length;
+  const paid=(orders||[]).filter(o=>o.payment_status==='paid').length;
+  const pend=(orders||[]).filter(o=>o.payment_status==='pending').length;
+  const pct=total>0?Math.round(joined/total*100):0;
+  $('joined-cnt').innerHTML=joined+'<span class="big-count-sub">/'+total+'</span>';
+  $('pfill').style.width=pct+'%';
+  $('remain-txt').textContent=total>0?(total-joined)+' more to complete the troop':'Update total_students in Supabase';
+  $('paid-cnt').textContent=paid;$('pend-cnt').textContent=pend;
+  // Student rows
+  const oMap={};(orders||[]).forEach(o=>oMap[o.student_id]=o);
+  if(!students||students.length===0){$('stu-list').innerHTML='<div style="color:var(--gray);font-size:12px;padding:16px 0">No students yet. Share the code!</div>';return;}
+  $('stu-list').innerHTML=students.map(s=>{
+    const o=oMap[s.id];
+    const det=o?`T-Shirt ${o.tshirt_size||'—'} · Hoodie ${o.hoodie_size||'—'}`:'No order yet';
+    const st=o?(o.payment_status==='paid'?'<span class="stu-status paid">Paid</span>':'<span class="stu-status pending">Pending</span>'):'<span class="stu-status pending">No Order</span>';
+    return`<div class="stu-row"><div class="stu-av">${ini(s.full_name)}</div><div style="flex:1;min-width:0"><div class="stu-name">${s.full_name}</div><div class="stu-det">${det}</div></div>${st}</div>`;
+  }).join('');
+  // Order summary
+  if(orders&&orders.length>0){
+    const sm={};
+    orders.forEach(o=>{
+      [['tshirt',o.tshirt_size,o.tshirt_qty],['hoodie',o.hoodie_size,o.hoodie_qty]].forEach(([t,sz,q])=>{
+        if(sz&&(q||0)>0){const k=(t==='tshirt'?'T-Shirt':'Hoodie')+' '+sz;sm[k]=(sm[k]||0)+(q||1);}
+      });
+    });
+    const total2=Object.values(sm).reduce((a,b)=>a+b,0);
+    $('sum-rows').innerHTML=Object.entries(sm).map(([k,v])=>`<div class="sum-row"><span>${k}</span><span>${v} pcs</span></div>`).join('')
+      +`<div class="sum-row"><span style="font-weight:500">Total</span><span style="color:var(--gold)">${total2} pieces</span></div>`;
+    $('sum-card').style.display='block';
+  }
+}
+
+function copyCode(){const c=$('stu-code-disp').textContent;navigator.clipboard.writeText(c).then(()=>alert('Copied: '+c)).catch(()=>alert('Code: '+c));}
+
+// REAL CSV EXPORT
+function exportCSV(){
+  if(!T){alert('No troop data loaded.');return;}
+  const rows=document.querySelectorAll('#stu-list .stu-row');
+  if(!rows.length){alert('No students to export yet.');return;}
+  let csv='Name,T-Shirt Size,Hoodie Size,Payment Status\n';
+  rows.forEach(row=>{
+    const name=row.querySelector('.stu-name')?.textContent||'';
+    const det=row.querySelector('.stu-det')?.textContent||'';
+    const status=row.querySelector('.stu-status')?.textContent||'';
+    const tsMatch=det.match(/T-Shirt (\S+)/);const hdMatch=det.match(/Hoodie (\S+)/);
+    csv+=`"${name}","${tsMatch?tsMatch[1]:'—'}","${hdMatch?hdMatch[1]:'—'}","${status}"\n`;
+  });
+  // Add summary block
+  const sumRows=document.querySelectorAll('#sum-rows .sum-row');
+  if(sumRows.length){
+    csv+='\nOrder Summary\n';
+    sumRows.forEach(r=>{
+      const cols=r.querySelectorAll('span');
+      if(cols.length>=2)csv+=`"${cols[0].textContent}","${cols[1].textContent}"\n`;
+    });
+  }
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`TRP_${(T.school_name||'Troop').replace(/\s+/g,'_')}_Orders.csv`;
+  a.click();URL.revokeObjectURL(a.href);
+}
+
+// POLLS
+async function loadPolls(){
+  if(!T)return;
+  const {data:polls} = await db.from('polls').select('*,poll_options(*)').eq('troop_id',T.id).order('created_at',{ascending:false});
+  if(!polls||!polls.length){$('polls-list').innerHTML='<div style="color:var(--gray);font-size:12px;padding:16px 0">No polls yet. Create one!</div>';return;}
+  $('polls-list').innerHTML=polls.map(p=>{
+    const opts=p.poll_options||[];
+    const tot=opts.reduce((a,o)=>a+o.vote_count,0);
+    const maxV=Math.max(...opts.map(o=>o.vote_count),0);
+    return`<div class="poll-card"><div class="poll-q">${p.question}</div>${opts.map(o=>{
+      const pct=tot>0?Math.round(o.vote_count/tot*100):0;
+      const win=o.vote_count===maxV&&maxV>0;
+      return`<div class="poll-opt"><div class="poll-lbl"><span>${o.label}</span><span>${pct}%</span></div><div class="poll-bar"><div class="${win?'pfill-win':'pfill-oth'}" style="width:${pct}%"></div></div></div>`;
+    }).join('')}<div class="poll-meta">${tot} votes</div></div>`;
+  }).join('');
+}
+async function createPoll(){
+  const q=$('pm-q').value.trim(),o1=$('pm-o1').value.trim(),o2=$('pm-o2').value.trim(),o3=$('pm-o3').value.trim();
+  if(!q||!o1||!o2){alert('Question and at least 2 options required.');return;}
+  load('Creating poll…');
+  const {data:poll,error} = await db.from('polls').insert({troop_id:T.id,question:q,created_by:U.id}).select().single();
+  if(error){unload();alert('Error: '+error.message);return;}
+  const opts=[{poll_id:poll.id,label:o1,vote_count:0},{poll_id:poll.id,label:o2,vote_count:0}];
+  if(o3)opts.push({poll_id:poll.id,label:o3,vote_count:0});
+  await db.from('poll_options').insert(opts);
+  unload();closePollModal();['pm-q','pm-o1','pm-o2','pm-o3'].forEach(id=>$(id).value='');
+  await loadPolls();
+}
+function openPollModal(){$('poll-modal').classList.add('on')}
+function closePollModal(){$('poll-modal').classList.remove('on')}
+
+// ORG CHAT (single subscription, no duplicates)
+async function mountOrgChat(){
+  if(!T)return;
+  if(chatSub){db.removeChannel(chatSub);chatSub=null;}
+  await fetchOrgMsgs();
+  chatSub=db.channel('chat:'+T.id)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`troop_id=eq.${T.id}`},()=>fetchOrgMsgs())
+    .subscribe();
+}
+async function fetchOrgMsgs(){
+  if(!T)return;
+  const {data:msgs} = await db.from('messages').select('*,profiles(full_name)').eq('troop_id',T.id).eq('channel',orgChatCh).order('created_at',{ascending:true}).limit(60);
+  const el=$('org-msgs');
+  if(!msgs||!msgs.length){el.innerHTML='<div style="color:var(--gray);font-size:12px;padding:16px 0">No messages yet.</div>';return;}
+  el.innerHTML=msgs.map(m=>{
+    const me=m.sender_id===U?.id;
+    return`<div class="msg ${me?'me':'them'}">${!me?`<div class="msg-sndr">${m.profiles?.full_name||'Member'}</div>`:''}${esc(m.content)}<div class="msg-time">${fmtTime(m.created_at)}</div></div>`;
+  }).join('');el.scrollTop=el.scrollHeight;
+}
+async function sendOrgMsg(){
+  const inp=$('org-chat-in');if(!inp.value.trim()||!T)return;
+  await db.from('messages').insert({troop_id:T.id,sender_id:U.id,channel:orgChatCh,content:inp.value.trim()});
+  inp.value='';
+}
+function orgChatSwitch(ch,el){
+  orgChatCh=ch;
+  document.querySelectorAll('.chat-tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');
+  fetchOrgMsgs();
+}
+
+// STUDIO COMMENTS
+function toggleCmt(id){$(id+'-wrap').classList.toggle('on')}
+async function sendCmt(item,txtId){
+  const txt=$(txtId).value.trim();if(!txt){alert('Write a comment first.');return;}
+  if(!T){alert('No troop loaded.');return;}
+  await db.from('messages').insert({troop_id:T.id,sender_id:U.id,channel:'trp_team',content:`[${item}] ${txt}`});
+  $(txtId).value='';$(txtId).closest('.comment-wrap').classList.remove('on');
+  alert('Sent to TRP design team! 🎨');
+}
+
+// ── STUDENT AUTH ──────────────────────────────────────────────────────
+async function verifyStudentCode(){
+  const code=$('stu-code-val').value.trim().toUpperCase();
+  clrMsg('stu-code-err');if(!code)return err('stu-code-err','Enter your troop code.');
+  const btn=$('stu-code-btn');btn.disabled=true;btn.textContent='Checking…';
+  load('Looking up your troop…');
+  const {data:t,error} = await db.from('troops').select('*').eq('student_code',code).maybeSingle();
+  if(error||!t){unload();btn.disabled=false;btn.textContent='JOIN THE TROOP →';return err('stu-code-err','Code not found. Ask your organizer.');}
+  pendingTroopId=t.id;T=t;
+  unload();btn.disabled=false;btn.textContent='JOIN THE TROOP →';go('stu-signin');
+}
+async function stuSignUp(){
+  const name=$('stu-nm').value.trim(),grade=$('stu-grade').value.trim(),email=$('stu-email').value.trim(),pass=$('stu-pass').value;
+  clrMsg('stu-err');
+  if(!name||!email||!pass)return err('stu-err','Please fill in all fields.');
+  if(pass.length<6)return err('stu-err','Password must be at least 6 characters.');
+  const btn=$('stu-signup-btn');btn.disabled=true;btn.textContent='Joining…';
+  load('Creating your soldier profile…');
+  const {data,error} = await db.auth.signUp({email,password:pass,options:{data:{full_name:name}}});
+  if(error){unload();btn.disabled=false;btn.textContent='ENTER THE TROOP →';return err('stu-err',error.message);}
+  U=data.user;
+  await db.from('profiles').upsert({id:U.id,full_name:name,role:'student',troop_id:pendingTroopId,grade,xp:0},{onConflict:'id'});
+  P={id:U.id,full_name:name,role:'student',troop_id:pendingTroopId,grade,xp:0};
+  if(pendingTroopId&&!T){const {data:t}=await db.from('troops').select('*').eq('id',pendingTroopId).single();T=t;}
+  await giveXP(50,'Joined the troop 🎖️');
+  unload();btn.disabled=false;btn.textContent='ENTER THE TROOP →';
+  await mountStuDash();
+}
+async function stuSignIn(){
+  const email=$('stu-email').value.trim(),pass=$('stu-pass').value;
+  clrMsg('stu-err');if(!email||!pass)return err('stu-err','Enter email and password.');
+  load('Signing in…');
+  const {data,error} = await db.auth.signInWithPassword({email,password:pass});
+  if(error){unload();return err('stu-err',error.message);}
+  U=data.user;await loadAndRoute();
+}
+async function signOut(){
+  load('Signing out…');
+  if(chatSub){db.removeChannel(chatSub);chatSub=null;}
+  if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}
+  await db.auth.signOut();
+  U=null;P=null;T=null;O=null;pendingTroopId=null;
+  unload();$('logo-big').style.display='flex';$('logo-small').classList.remove('on');go('splash');
+}
+
+// ── STUDENT DASHBOARD ─────────────────────────────────────────────────
+async function mountStuDash(){
+  go('stu-dash');if(!P)return;
+  const nm=P.full_name||'Soldier';
+  $('s-name').textContent=nm;$('s-av').textContent=ini(nm);$('s-prof-nm').textContent=nm;$('qr-nm').textContent=nm;
+  if(T){
+    const lbl=(T.school_name||'School')+' · Class 2026';
+    $('s-troop').textContent=lbl;$('s-prof-sub').textContent=lbl;$('qr-troop').textContent=lbl;
+    $('s-studio-nm').textContent=(T.school_name||'Troop')+' 2026';
+    $('s-chat-lbl').textContent=lbl;$('s-pkg-hint').textContent='Package: '+(T.package||'T-Shirt + Hoodie');
+  }
+  await Promise.all([refreshXP(),loadStuOrder(),mountStuChat(),loadLeaderboard()]);
+}
+
+async function refreshXP(){
+  if(!P)return;
+  const {data:p}=await db.from('profiles').select('xp').eq('id',P.id).single();
+  const xp=p?.xp||0;P.xp=xp;
+  $('s-xp').textContent='⭐ '+xp+' XP';$('s-xp-cur').textContent=xp;
+  $('s-xpfill').style.width=Math.min(xp/500*100,100)+'%';
+  const rank=xp>=500?'Sergeant':xp>=300?'Corporal':xp>=100?'Private':'Recruit';
+  $('s-rank-lbl').textContent='Rank: '+rank+' · '+(500-xp>0?500-xp+' XP to Sergeant':'Max rank reached!');
+  const {data:log}=await db.from('xp_log').select('*').eq('student_id',P.id).order('created_at',{ascending:false}).limit(10);
+  $('s-xp-hist').innerHTML=log?.length?log.map(l=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:0.5px solid #111;color:var(--gray)"><span>${l.reason}</span><span style="color:var(--gold)">+${l.points} XP</span></div>`).join(''):'<div style="color:var(--gray);font-size:12px">No XP yet — submit your order!</div>';
+  const badges=['Soldier 🎖️'];
+  if(xp>=50)badges.push('Enrolled ✅');if(xp>=100)badges.push('Private 🪖');if(xp>=300)badges.push('Corporal ⚔️');
+  $('s-badges').innerHTML=badges.map(b=>`<div class="bdg gold">${b}</div>`).join('');
+  $('s-badges-cnt').textContent=badges.length;
+}
+
+async function giveXP(pts,reason){
+  if(!P)return;
+  const cur=P.xp||0;
+  await db.from('xp_log').insert({student_id:P.id,reason,points:pts});
+  await db.from('profiles').update({xp:cur+pts}).eq('id',P.id);
+  P.xp=cur+pts;
+  await refreshXP();
+}
+
+async function loadStuOrder(){
+  if(!P)return;
+  const {data:o}=await db.from('orders').select('*').eq('student_id',P.id).maybeSingle();
+  O=o||null;
+  if(O){
+    document.querySelectorAll('#ts-sizes .sz-btn').forEach(b=>b.classList.toggle('on',b.textContent===O.tshirt_size));
+    document.querySelectorAll('#hd-sizes .sz-btn').forEach(b=>b.classList.toggle('on',b.textContent===O.hoodie_size));
+    $('ts-qty').textContent=O.tshirt_qty||1;$('hd-qty').textContent=O.hoodie_qty||1;
+    if(O.notes)$('ord-notes').value=O.notes;
+    $('ord-btn').textContent='UPDATE ORDER';
+    ok('ord-ok','Order already submitted! You can update it here.');
+    // QR details
+    $('qr-order').innerHTML=`
+      <div class="qr-detail"><span style="color:var(--gray)">T-Shirt</span><span>Size ${O.tshirt_size||'—'} · Qty ${O.tshirt_qty||1}</span></div>
+      <div class="qr-detail"><span style="color:var(--gray)">Hoodie</span><span>Size ${O.hoodie_size||'—'} · Qty ${O.hoodie_qty||1}</span></div>
+      <div class="qr-detail"><span style="color:var(--gray)">Payment</span><span style="color:${O.payment_status==='paid'?'var(--gold-l)':'#E07070'}">${O.payment_status==='paid'?'Paid ✓':'Pending'}</span></div>
+      ${O.notes?`<div class="qr-detail"><span style="color:var(--gray)">Notes</span><span>${O.notes}</span></div>`:''}`;
+    $('qr-uid').textContent='TRP-'+P.id.slice(0,8).toUpperCase();
+  }
+}
+
+async function submitOrder(){
+  clrMsg('ord-err');clrMsg('ord-ok');
+  const tSz=document.querySelector('#ts-sizes .sz-btn.on')?.textContent;
+  const hSz=document.querySelector('#hd-sizes .sz-btn.on')?.textContent;
+  if(!tSz||!hSz)return err('ord-err','Please select a size for each item.');
+  const tQ=parseInt($('ts-qty').textContent);const hQ=parseInt($('hd-qty').textContent);
+  const notes=$('ord-notes').value.trim();
+  const btn=$('ord-btn');btn.disabled=true;btn.textContent='Saving…';
+  load('Saving your order…');
+  const payload={student_id:P.id,troop_id:P.troop_id,tshirt_size:tSz,tshirt_qty:tQ,hoodie_size:hSz,hoodie_qty:hQ,notes,payment_status:'pending'};
+  let error;
+  if(O){({error}=await db.from('orders').update(payload).eq('id',O.id));}
+  else{
+    const {data:no,error:e}=await db.from('orders').insert(payload).select().single();
+    error=e;O=no;
+    if(!e)await giveXP(100,'Submitted order on time 📦');
+  }
+  unload();btn.disabled=false;btn.textContent='UPDATE ORDER';
+  if(error)return err('ord-err','Error: '+error.message);
+  ok('ord-ok','Order saved! ✅');
+  await loadStuOrder();
+  await loadStudentList().catch(()=>{}); // refresh org view too if same session
+}
+
+// STU CHAT (single sub)
+let stuChatSub=null;
+async function mountStuChat(){
+  if(!T)return;
+  if(stuChatSub){db.removeChannel(stuChatSub);stuChatSub=null;}
+  await fetchStuMsgs();
+  stuChatSub=db.channel('stuchat:'+T.id)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`troop_id=eq.${T.id}`},()=>fetchStuMsgs())
+    .subscribe();
+}
+async function fetchStuMsgs(){
+  if(!T)return;
+  const {data:msgs}=await db.from('messages').select('*,profiles(full_name,role)').eq('troop_id',T.id).eq('channel','students').order('created_at',{ascending:true}).limit(60);
+  const el=$('stu-msgs');
+  if(!msgs||!msgs.length){el.innerHTML='<div style="color:var(--gray);font-size:12px;padding:16px 0">No messages yet.</div>';return;}
+  el.innerHTML=msgs.map(m=>{
+    const me=m.sender_id===U?.id;
+    const snd=m.profiles?.role==='organizer'?'Organizer':(m.profiles?.full_name||'Student');
+    return`<div class="msg ${me?'me':'them'}">${!me?`<div class="msg-sndr">${snd}</div>`:''}${esc(m.content)}<div class="msg-time">${fmtTime(m.created_at)}</div></div>`;
+  }).join('');el.scrollTop=el.scrollHeight;
+}
+async function sendStuMsg(){
+  const inp=$('stu-chat-in');if(!inp.value.trim()||!T)return;
+  await db.from('messages').insert({troop_id:T.id,sender_id:U.id,channel:'students',content:inp.value.trim()});
+  inp.value='';
+}
+
+// LEADERBOARD
+async function loadLeaderboard(){
+  if(!T)return;
+  const {data:ss}=await db.from('profiles').select('full_name,xp').eq('troop_id',T.id).eq('role','student').order('xp',{ascending:false}).limit(10);
+  const el=$('lb-list');
+  if(!ss||!ss.length){el.innerHTML='<div style="color:var(--gray);font-size:12px">No students yet.</div>';return;}
+  el.innerHTML=ss.map((s,i)=>{
+    const me=s.full_name===P?.full_name;
+    const m=i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+    return`<div class="stu-row" ${me?'style="border:0.5px solid var(--gold);border-radius:8px;padding:7px;"':''}><div style="font-family:\'Space Mono\';font-size:12px;color:var(--gold);width:26px">#${i+1}${m}</div><div class="stu-av" ${me?'style="background:rgba(200,168,75,0.18);color:var(--gold)"':''}>${ini(s.full_name)}</div><div><div class="stu-name" ${me?'style="color:var(--gold)"':''}>${s.full_name}${me?' (You)':''}</div><div class="stu-det">${s.xp||0} XP</div></div></div>`;
+  }).join('');
+  const myRank=ss.findIndex(s=>s.full_name===P?.full_name)+1;
+  $('s-rank-pos').textContent=myRank>0?'#'+myRank:'—';
+}
+
+// ── HANGMAN GAME ──────────────────────────────────────────────────────
+const WORDS=[{w:'TROOP',h:'Your squad name'},{w:'HOODIE',h:'The warm piece'},{w:'DESIGN',h:'What TRP creates'},{w:'SENIOR',h:'Your school year'},{w:'OLIVE',h:'The TRP color'},{w:'SOLDIER',h:'What you are'},{w:'TRENCH',h:'Military coat style'}];
+let gW='',gGuess=[],gWrong=0,gWon=false;
+function startHangman(){
+  const p=WORDS[Math.floor(Math.random()*WORDS.length)];
+  gW=p.w;gGuess=[];gWrong=0;gWon=false;
+  $('g-hint').textContent='Hint: '+p.h;
+  $('g-list').style.display='none';$('g-screen').style.display='block';
+  renderGame();
+}
+function renderGame(){
+  $('g-word').textContent=gW.split('').map(c=>gGuess.includes(c)?c:'_').join('  ');
+  $('g-lives').textContent='❤️'.repeat(6-gWrong)+'🖤'.repeat(gWrong);
+  const grid=$('g-ltrs');grid.innerHTML='';
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(l=>{
+    const d=document.createElement('div');d.className='ltr';d.textContent=l;
+    if(gGuess.includes(l))d.className+=' '+(gW.includes(l)?'correct':'wrong');
+    d.onclick=()=>guessL(l);grid.appendChild(d);
+  });
+}
+async function guessL(l){
+  if(gGuess.includes(l)||gWon)return;
+  gGuess.push(l);if(!gW.includes(l))gWrong++;
+  const won=gW.split('').every(c=>gGuess.includes(c));
+  if(won){gWon=true;renderGame();setTimeout(async()=>{await giveXP(50,'Won Troop Hangman 🎮');alert('🎉 You got it! +50 XP earned!');},100);}
+  else if(gWrong>=6){renderGame();setTimeout(()=>alert('Game over! Word was: '+gW),100);}
+  else renderGame();
+}
+function exitGame(){$('g-list').style.display='block';$('g-screen').style.display='none';}
+function soon(){alert('Coming soon! Stay tuned for more games. 💪');}
+
+// ── TABS ──────────────────────────────────────────────────────────────
+function orgTab(name,el){
+  document.querySelectorAll('#org-dash .pane').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('#org-dash .tab').forEach(t=>t.classList.remove('on'));
+  $('pane-'+name).classList.add('on');el.classList.add('on');
+  if(name==='list')loadStudentList();
+  if(name==='vote')loadPolls();
+}
+function stuTab(name,el){
+  document.querySelectorAll('#stu-dash .pane').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('#stu-dash .tab').forEach(t=>t.classList.remove('on'));
+  $('spane-'+name).classList.add('on');el.classList.add('on');
+  if(name==='play')loadLeaderboard();
+}
+function pickSz(el,grp){
+  el.closest('.ord-sec').querySelectorAll('.sz-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+}
+function chQty(id,d){const el=$(id);let v=parseInt(el.textContent)+d;v=Math.max(1,Math.min(5,v));el.textContent=v;}
+function pickSlot(el){document.querySelectorAll('.slot').forEach(s=>s.classList.remove('on'));el.classList.add('on');}
+function toggleMeet(el){document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('on'));el.classList.add('on');}
+
+// ── SECURITY ──────────────────────────────────────────────────────────
+function esc(str){const d=document.createElement('div');d.textContent=str;return d.innerHTML;}
+</script>
+
+
+</body></html>
